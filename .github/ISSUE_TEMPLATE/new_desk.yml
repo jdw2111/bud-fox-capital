@@ -1,0 +1,34 @@
+name: Propose a New Specialist Desk (YAML)
+description: Suggest or contribute a new domain-walled specialist analyst desk (e.g., SaaS NRR, REITs/FFO, Energy, Insurance)
+title: "[Desk]: "
+labels: ["enhancement", "desk"]
+body:
+  - type: input
+    id: desk_code
+    attributes:
+      label: Desk Code & Display Name
+      placeholder: "e.g. reit_ffo_nav — REITs FFO, AFFO & Cap-Rate NAV"
+    validations:
+      required: true
+  - type: input
+    id: scope
+    attributes:
+      label: Sector / Industry Scope
+      placeholder: "e.g. Real Estate (REITs only) or All Equities"
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Strict Evidence Wall (Data Inputs)
+      description: Which specific free or optional data snapshots should this desk be allowed to read? (Remember our strict information wall invariant!)
+      placeholder: "e.g. SEC 10-K/10-Q supplemental FFO tables, debt maturity schedule, FRED 10Y Treasury yields"
+    validations:
+      required: true
+  - type: textarea
+    id: edge
+    attributes:
+      label: Alpha Hypothesis & Key Metrics
+      description: What specific mispricing or risk does this desk catch that generic fundamentals miss?
+    validations:
+      required: true

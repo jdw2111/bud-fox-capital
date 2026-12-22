@@ -1,83 +1,153 @@
 <p align="center">
-  <img src="bfc/web/static/brand/budfox-mark.png" width="84" alt="Bud Fox Capital Logo"/>
-</p>
-
-<h1 align="center">Bud Fox Capital</h1>
-
-<p align="center">
-  <strong>Open-Source Dual-Graph Multi-Agent Investment Research &amp; Paper-Trading Engine</strong><br/>
-  Strict Desk Information Walls · 98%+ Verified Quote Provenance · Official SEC &amp; FDIC Data · Deterministic Risk Gates · 11 Automated Model Portfolios
+  <a href="https://bfcap.ai">
+    <img src="docs/assets/social-preview.png" alt="Bud Fox Capital — Open-Source Dual-Graph Multi-Agent Investment Research Engine" width="100%"/>
+  </a>
 </p>
 
 <p align="center">
-  <a href="https://bfcap.ai"><strong>Live Public Showcase (bfcap.ai) →</strong></a> &nbsp;·&nbsp;
-  <a href="docs/Bud_Fox_Capital_Complete_Architecture.pdf"><strong>Architecture Whitepaper (PDF) →</strong></a> &nbsp;·&nbsp;
-  <a href="AGENTS.md"><strong>AI Agent Setup (AGENTS.md) →</strong></a> &nbsp;·&nbsp;
-  <a href="LICENSE"><strong>MIT License</strong></a>
+  <a href="https://github.com/jdw2111/bud-fox-capital/actions/workflows/ci.yml"><img src="https://github.com/jdw2111/bud-fox-capital/actions/workflows/ci.yml/badge.svg" alt="CI Status"/></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-22c55e.svg" alt="MIT License"/></a>
+  <a href="https://bfcap.ai"><img src="https://img.shields.io/badge/Live%20Showcase-bfcap.ai-d4a84b.svg" alt="Live Showcase bfcap.ai"/></a>
+  <img src="https://img.shields.io/badge/Python-3.12%2B-3b82f6.svg" alt="Python 3.12+"/>
+  <img src="https://img.shields.io/badge/MCP%20Server-16%20Tools-8b5cf6.svg" alt="16-Tool MCP Server"/>
+  <img src="https://img.shields.io/badge/Provenance-98%25%2B%20Verified-10b981.svg" alt="98%+ Verified Provenance"/>
+</p>
+
+<h2 align="center">Run a 15-Desk AI Investment Committee on <code>localhost</code> — Without the Echo Chamber.</h2>
+
+<p align="center">
+  <a href="https://bfcap.ai"><strong>Explore Live Showcase (1,053 Equities · No Login) →</strong></a> &nbsp;·&nbsp;
+  <a href="docs/Bud_Fox_Capital_Complete_Architecture.pdf"><strong>Architecture Whitepaper (14-Page PDF) →</strong></a> &nbsp;·&nbsp;
+  <a href="AGENTS.md"><strong>60-Second AI Setup (AGENTS.md) →</strong></a>
 </p>
 
 ---
 
-## What Is Bud Fox Capital?
+## Why Bud Fox Capital Exists
 
-Most "AI stock tools" throw a ticker and some headlines into one giant prompt and hope the model doesn't hallucinate. **Bud Fox Capital** is built like a real multi-desk investment committee running inside a single PostgreSQL + TimescaleDB database:
+Most "AI stock agent" repos dump a ticker and a handful of headlines into a single prompt — or fan the exact same context out to 5 agents that just agree with each other.
 
-- **Single-Database Dual-Graph Engine:** Graph 1 stores immutable market & regulatory truth (prices, SEC filings, FDIC Call Reports, SHA-256 evidence snapshots). Graph 2 stores per-stock AI exploration DAGs (`mandate → intent → fact → verdict`) with Cold-Graph digest folding.
-- **Strict Desk Information Walls:** Each specialist desk (`technicals`, `fundamentals`, `earnings_guidance`, `options_vol`, `short_interest`, `sentiment_news`, `bank_credit_nim`, 4 Biotech desks, 3 Crypto desks) sees **only its own evidence domain** — eliminating multi-agent echo chambers, cutting prompt tokens by ~76%, and lifting verified provenance above 98%.
-- **Mandatory Omniscient Adversarial Bear Critic:** The *only* desk allowed to read all domains and peer verdicts simultaneously — acting mathematically as a pure **brake pedal** (dampening conviction up to 35% when opposing, never inflating hype).
-- **Anti-Hallucination Provenance & Reliability:** Cryptographic per-packet nonce sandboxing against prompt injection, deterministic verbatim quote checks against raw SHA-256 tool outputs, **Price-Preflight Budget Gating** (validating live `/api/v1/models` ceilings before sweeps start), **Baseline-Diff Re-Assessment** (`NEW / RESOLVED / REGRESSED / IMPROVED / INCOMPLETE`), and **Transitive SEC Premise Revocation** on material 8-K/S-3/10-Q/10-K filings.
-- **Deterministic PM Risk Gates & 11 Competing Model Portfolios:** Short-Squeeze Gate, Macro Anti-Capitulation Guard, Options Liquidity/Spread-Economics Gate, Catalyst Guard, Risk-Budget Sizing (equalizing dollar risk across equities vs. defined-risk spreads), a **$0 Control Momentum portfolio** to scientifically measure LLM alpha, and optional **Alpaca Paper Trading** execution.
+**Bud Fox Capital** is built like an actual multi-desk investment committee running inside a single **PostgreSQL + TimescaleDB** database:
+
+1. **Strict Desk Information Walls + Omniscient Bear Critic:** Each specialist desk (`Fundamentals`, `Technicals`, `Earnings`, `Options/VRP`, `Short Interest`, `Sentiment`, `US Regional Bank FDIC`, 4 Biotech desks, 3 Crypto desks) sees **only its own evidence domain** — cutting prompt tokens by **~76%** and eliminating multi-agent echo chambers. An omniscient **Bear Critic** is the *only* desk allowed to read all peers simultaneously, acting strictly as a **mathematical brake pedal** (dampening conviction up to 35%, never inflating hype).
+2. **98%+ Verified Quote Receipts + a $0 Control Group:** Every cited number is cryptographically sandboxed against prompt injection and checked **verbatim** against SHA-256 SEC EDGAR, FDIC Call Report, and market snapshots. Every AI strategy then competes live against a **$0 pure-momentum Control Portfolio** so you can scientifically measure whether LLMs actually add alpha.
+3. **Click It Live Before You Clone It (`bfcap.ai`) + 60-Second AI Setup:** Explore a live 1,053-stock production showcase right now at **[https://bfcap.ai](https://bfcap.ai)**, then paste this repo into your favorite AI coding assistant to spin up your own watchlist and strategies on `http://localhost:8000` for **~$0.01–$0.02/stock** (or **$0 locally with Ollama**).
 
 ---
 
-## 60-Second Localhost Quickstart (Let Your AI Set It Up!)
+## 60-Second Localhost Quickstart (Let Your AI Set It Up)
 
-The fastest way to run Bud Fox Capital locally is to paste this repo into **Gemini / Antigravity, Codex / ChatGPT, Claude Code, or Cursor** and say:
+Paste this prompt into **Claude Code, Codex / ChatGPT, Gemini / Antigravity, or Cursor**:
 
-> *"Read `AGENTS.md` and set up Bud Fox Capital on localhost for my favorite stocks (`NVDA, MSFT, ZION, WAL, LLY, ...`) using my API key."*
+```text
+Clone https://github.com/jdw2111/bud-fox-capital, read AGENTS.md, and set up Bud Fox Capital
+on http://localhost:8000 for my stocks (NVDA, MSFT, ZION, WAL, LLY, XOM) using my API key.
+```
 
-Or run it manually in 4 commands:
+Or run it manually in **4 commands** (requires Docker):
 
 ```bash
 git clone https://github.com/jdw2111/bud-fox-capital.git
 cd bud-fox-capital
-cp .env.example .env            # Add ONE LLM key (OpenRouter, Gemini, OpenAI, Anthropic, or Ollama)
+cp .env.example .env            # Add ONE key: OpenRouter, Gemini, OpenAI, Anthropic, or Ollama
 docker compose up -d --build
-docker compose exec -T engine bfc migrate
 docker compose exec -T engine bfc init --tickers NVDA,AAPL,MSFT,ZION,WAL,WTFC,LLY --fdic --sweep
 ```
 
-Open **`http://localhost:8000`** — zero login wall, zero cloud dependencies, running 100% on your machine.
+Open **`http://localhost:8000`** — zero login wall, zero cloud lock-in, 100% on your machine.
 
 ---
 
-## Works 100% Free Out of the Box — Upgrade with Any Paid Data Plug-In
+## Live Product Tour (Captured from [bfcap.ai](https://bfcap.ai))
 
-| Layer | Included Free Out of the Box | Optional Paid Plug-Ins (Drop Key in `.env` or Subclass `DataConnector`) |
+### 1. Today Command Center — Morning Macro Regime, High-Conviction Ideas & Model Portfolios
+<p align="center">
+  <img src="docs/assets/today-command-center.png" alt="Bud Fox Capital Today Command Center" width="100%"/>
+</p>
+
+### 2. Stock Dossier — Domain-Walled Desk Heatmap, Bear Critic & Verified Receipts
+<p align="center">
+  <img src="docs/assets/stock-dossier.png" alt="Bud Fox Capital Stock Dossier with Bear Critic and Fact-Checked Badges" width="100%"/>
+</p>
+
+### 3. 11 Competing Model Portfolios (Including the $0 Momentum Control Benchmark)
+<p align="center">
+  <img src="docs/assets/model-portfolios.png" alt="Bud Fox Capital 11 Competing Model Portfolios" width="100%"/>
+</p>
+
+### 4. 15-Year Regime-Conditioned Historical Pattern Analog Matcher
+<p align="center">
+  <img src="docs/assets/regime-analogs.png" alt="Bud Fox Capital 15Y Historical Pattern Analog Matcher" width="100%"/>
+</p>
+
+---
+
+## Architecture at a Glance
+
+```mermaid
+flowchart LR
+    subgraph G1["Graph 1 · Immutable Ground Truth (TimescaleDB)"]
+        D1["15Y OHLCV & Options<br/>Yahoo · FINRA · CFTC"]
+        D2["Official Regulatory<br/>SEC EDGAR · FDIC Call Reports"]
+        D3["Macro & Clinical<br/>FRED · ClinicalTrials.gov"]
+        SNAP[("SHA-256 Evidence<br/>Snapshots")]
+        D1 --> SNAP
+        D2 --> SNAP
+        D3 --> SNAP
+    end
+
+    subgraph WALLS["Graph 2 · Strict Desk Information Walls"]
+        W1["Fundamentals &<br/>Bottoms-Up Hurdle"]
+        W2["Technicals &<br/>Flow / Short Vol"]
+        W3["Options / VRP /<br/>Gamma Surface"]
+        W4["Sector Desks<br/>Banks · Biotech · Crypto"]
+    end
+
+    SNAP -->|"Domain-Scoped<br/>Nonce Packets"| WALLS
+    WALLS -->|"Verbatim Quote<br/>Provenance Check"| BEAR["Omniscient Bear Critic<br/>(Brake-Only · Max -35%)"]
+    BEAR -->|"Calibrated Consensus<br/>+ Thesis Drift Diff"| GATES["Deterministic PM Risk Gates<br/>Squeeze · Liquidity · Macro · Catalyst"]
+    GATES --> PORT["11 Competing Paper Portfolios<br/>+ $0 Momentum Control + Alpaca Paper"]
+```
+
+### How Bud Fox Capital Compares
+
+| Capability | Typical "AI Stock Agent" Repo | Bud Fox Capital (MIT) |
+|---|---|---|
+| **Multi-Agent Architecture** | Shared chat history → echo chamber | **Strict Desk Information Walls** (-76% tokens) + **Brake-Only Bear Critic** |
+| **Hallucination Control** | Prompt instructions ("please don't lie") | **Cryptographic Nonces + Verbatim SHA-256 Quote Verification** (98%+ pass rate) |
+| **Proof of Alpha** | Cherry-picked screenshots | **11 Live Paper Portfolios competing vs. a $0 Momentum Control** |
+| **Reliability Guards** | Unbounded API spend & stale theses | **Price-Preflight Budget Gate**, **Baseline-Diff Drift**, **Transitive SEC Premise Revocation** |
+| **Data Sources** | Scrape Yahoo headlines only | **15Y Prices + Full SEC EDGAR Redlines/Form 4/13F/FTDs + Official US FDIC Call Reports + FRED** |
+| **LLM Lock-In** | Hardcoded OpenAI / Anthropic | **BYOK:** OpenRouter, Gemini, OpenAI, Anthropic, or **100% Local Ollama** |
+| **Live Production Proof** | None | **[https://bfcap.ai](https://bfcap.ai)** (1,053 stocks live, read-only, zero login) |
+
+---
+
+## 100% Free Out of the Box — Upgrade with Any Paid Data Plug-In
+
+| Layer | Included Free Out of the Box | Optional Plug-Ins (Drop Key in `.env` or Subclass `DataConnector`) |
 |---|---|---|
 | **Equities & Prices** | Yahoo Finance (15Y daily bars, ADV, market cap, news) | Alpaca Algo Trader Plus (live SIP ticks) |
-| **Options & Vol** | Yahoo options chains + deterministic IV/skew | Alpaca OPRA live chains · Massive / Polygon · Unusual Whales |
+| **Options & Vol** | Yahoo options chains + deterministic IV/skew/GEX | Alpaca OPRA live chains · Massive / Polygon · Unusual Whales |
 | **Filings & Ownership** | Official SEC EDGAR (10-K/10-Q/20-F/8-K/S-3, Redline Diffs, Form 4, 13F, FTDs) | Financial Modeling Prep (FMP) earnings transcripts & Street consensus |
-| **US Banks** | Official US FDIC BankFind Call Reports (`api.fdic.gov` — NIM, CET1, CRE/T1, NPLs, Uninsured Dep %) | S&P Capital IQ / custom credit connectors |
-| **Macro & Clinical** | FRED (15 series, free key) · CFTC COT · FINRA Short Vol · ClinicalTrials.gov | Custom macro/alt-data via `bfc/plugins/base.py` |
+| **US Regional Banks** | Official US FDIC BankFind Call Reports (`api.fdic.gov` — NIM, CET1, CRE/T1, NPLs, Uninsured Dep %) | S&P Capital IQ / custom credit connectors |
+| **Macro & Clinical** | FRED (15 series, free key) · CFTC COT · FINRA Short Vol · ClinicalTrials.gov | Custom macro / alt-data via `bfc/plugins/base.py` |
 | **Paper Execution** | Built-in local paper ledger (11 Model Portfolios + Personal Book) | Alpaca Paper API (free) · Interactive Brokers (IBKR) · Custom `PaperBrokerAdapter` |
 
-### Extending Bud Fox Capital
-- **Custom Specialist Desks (`desks/*.yaml`):** Drop a YAML file in [`desks/`](desks/example_saas_nrr.yaml) and run `bfc load-desks` to register a new sector- or industry-scoped specialist desk with zero core code changes.
-- **Custom Paid Data Connectors (`connectors/`):** Implement `DataConnector` from [`bfc/plugins/base.py`](bfc/plugins/base.py) (see [`connectors/example_paid_data.py`](connectors/example_paid_data.py)).
-- **Native 16-Tool MCP Server:** Connect `bfc/mcp/server.py` to your favorite AI assistant to query dossiers, consensus signals, options chains, and regime analogs directly from chat.
+---
+
+## Built to Extend (YAML Desks, Data Plug-Ins & MCP)
+
+- **Add a Custom Specialist Desk (`desks/*.yaml`):** Drop a YAML spec in [`desks/`](desks/example_saas_nrr.yaml) and run `bfc load-desks` to register a new domain-walled analyst desk with zero core code changes.
+- **Plug In Third-Party Paid Data (`connectors/`):** Subclass `DataConnector` from [`bfc/plugins/base.py`](bfc/plugins/base.py) (see [`connectors/example_paid_data.py`](connectors/example_paid_data.py)) to write verifiable SHA-256 snapshots directly into Graph 1.
+- **Native 16-Tool MCP Server (`bfc/mcp/server.py`):** Connect your local Bud Fox engine directly to Claude, ChatGPT, Gemini, or Cursor to query `get_stock_dossier`, `get_consensus_signals`, `get_options_chain`, `find_regime_analogs`, `scan_insider_buys`, `scan_elite_13f`, and `search_sec_filings` straight from chat.
+- **Read the Deep Dive:** [`docs/Bud_Fox_Capital_Complete_Architecture.pdf`](docs/Bud_Fox_Capital_Complete_Architecture.pdf) explains the full Dual-Graph architecture for both AI engineers and investors.
 
 ---
 
-## Live Public Showcase & Architecture Whitepaper
+## Contributing, Security & Disclaimer
 
-- **Live Deployment:** Explore the hosted 1,053-stock showcase live (read-only, no sign-up) at **[https://bfcap.ai](https://bfcap.ai)**.
-- **Full Technical & Plain-English Whitepaper:** Read [`docs/Bud_Fox_Capital_Complete_Architecture.pdf`](docs/Bud_Fox_Capital_Complete_Architecture.pdf).
-
----
-
-## Disclaimer & License
-
-> **Research & Paper-Trading Software Only — Not Financial Advice.** Bud Fox Capital is provided strictly for educational, research, and simulated paper-trading purposes. Nothing produced by this software constitutes investment advice or a solicitation to buy or sell any security. Paper-trading URL locks are enforced in code by default; you are solely responsible for any trading decisions.
+- Contributions welcome! See [`CONTRIBUTING.md`](CONTRIBUTING.md) for how to submit custom YAML desks, data connectors, or risk-gate improvements, and [`SECURITY.md`](SECURITY.md) for responsible disclosure.
+- **Research & Paper-Trading Software Only — Not Financial Advice.** Bud Fox Capital is provided strictly for educational, research, and simulated paper-trading purposes. Paper-trading URL guards (`https://paper-api.alpaca.markets`) are enforced in code by default. Nothing produced by this software constitutes investment advice or a solicitation to buy or sell any security.
 
 Released under the **[MIT License](LICENSE)**.

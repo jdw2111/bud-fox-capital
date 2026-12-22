@@ -2999,11 +2999,13 @@ def create_app(
         target_handle = ensure_handle_access(user, handle)
         data = build_morning_briefing(get_admin_db(), cfg, user_handle=target_handle, app_db=get_app_db())
         if user.get("is_public_viewer") and isinstance(data, dict):
-            # Keep public Today showcase strictly free of private book/watchlists/pending trade approvals
+            # Keep public Today showcase strictly free of private book/watchlists/broker balances/pending trade approvals
             data["pending_approvals"] = []
             data["alerts"] = []
             data["watchlists"] = []
             data["my_book"] = None
+            data["portfolio_advisor"] = None
+            data["alpaca_accounts"] = []
             data["public_showcase"] = True
         return data
 

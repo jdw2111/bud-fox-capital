@@ -1,0 +1,31 @@
+name: Bug Report
+description: Report a bug in localhost setup, data ingestion, multi-agent sweeps, or the web terminal
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what_happened
+    attributes:
+      label: What happened?
+      description: Clear description of the bug and expected behavior.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to Reproduce
+      placeholder: "1. docker compose up -d\n2. bfc init --tickers NVDA --sweep\n3. ..."
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: Environment (OS, Docker version, LLM Provider)
+      placeholder: "e.g. macOS 15, Docker Desktop 4.x, OpenRouter / Ollama"
+    validations:
+      required: false
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant Logs (strip any API keys!)
+      render: shell

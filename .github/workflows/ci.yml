@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.12"]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+
+      - name: Install package and test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]" pytest
+
+      - name: Run unit test suite
+        run: pytest -q
+
+      - name: Verify custom YAML desk loader & plugin contracts
+        run: |
+          python -c "
+          from pathlib import Path
+          from bfc.plugins.base import load_custom_desks_from_dir
+          desks = load_custom_desks_from_dir(Path('desks'))
+          assert len(desks) >= 1, 'Expected example YAML desk to load'
+          print(f'Loaded {len(desks)} custom desk(s): {[d[\"code\"] for d in desks]}')
+          "

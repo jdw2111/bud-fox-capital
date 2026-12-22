@@ -1674,6 +1674,7 @@ body.public-showcase .auth-only { display: none !important; }
     <div class="top-controls" style="gap:8px; flex-wrap:nowrap;">
       <div id="publicShowcaseControls" class="hidden" style="display:flex; align-items:center; gap:7px;">
         <span class="pill gold" style="font-size:10.5px; letter-spacing:0.04em;" title="Read-only public showcase of Bud Fox Capital V2 (1,053 equities, 15 specialist desks, 11 automated model portfolios).">LIVE SHOWCASE</span>
+        <a href="https://github.com/jdw2111/bud-fox-capital" target="_blank" rel="noopener noreferrer" class="btn-xs" style="text-decoration:none; border-color:rgba(148,163,184,0.35); color:var(--text); font-weight:600; white-space:nowrap;" title="Run your own localhost instance — Open-Source MIT License">★ GitHub (MIT)</a>
         <a href="/auth/login" class="btn-xs" style="text-decoration:none; border-color:rgba(212,164,72,0.55); color:var(--gold); font-weight:600; white-space:nowrap;">Admin Sign In</a>
       </div>
       <button class="btn-gold" id="btnOpenCopilot" onclick="toggleCopilotDrawer(true)" style="font-size:12px; padding:6px 11px; white-space:nowrap;">✦ Ask Bud</button>
@@ -1768,8 +1769,8 @@ body.public-showcase .auth-only { display: none !important; }
       </div>
 
       <!-- ZONE 2: MY BOOK CO-PILOT + NEEDS YOUR ATTENTION (APPROVALS / CATALYSTS / LIVE SEC) -->
-      <div class="today-grid" style="grid-template-columns: 1.12fr 1fr; gap:14px; margin-bottom:14px;">
-        <div class="card" style="margin-bottom:0; display:flex; flex-direction:column; justify-content:space-between;">
+      <div id="todayZone2Grid" class="today-grid" style="grid-template-columns: 1.12fr 1fr; gap:14px; margin-bottom:14px;">
+        <div class="card auth-only" style="margin-bottom:0; display:flex; flex-direction:column; justify-content:space-between;">
           <div>
             <h2>
               <span>My Book Co-Pilot <span class="tip" data-tip="Live portfolio-level triage of your open holdings: checks health score, sector concentration caps, stop/target discipline, and suggests diversifying buys tailored to your preferences.">?</span></span>
@@ -1850,7 +1851,7 @@ body.public-showcase .auth-only { display: none !important; }
       </div>
 
       <!-- ZONE 5: MY WATCHLISTS -->
-      <div class="card">
+      <div class="card auth-only">
         <h2>
           <span>My Watchlists <span class="tip" data-tip="Track custom baskets with live price, 5D/20D momentum, desk consensus, 30D IV, and upcoming catalysts.">?</span></span>
           <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
@@ -3055,7 +3056,7 @@ body.public-showcase .auth-only { display: none !important; }
         <div class="card">
           <h2>
             <span>Competing Automated Model Portfolios ($100K Simulated NAV · Auto-Rebalanced)</span>
-            <div style="display:flex; gap:8px; align-items:center;">
+            <div class="auth-only" style="display:flex; gap:8px; align-items:center;">
               <button onclick="openNewModelModal()">+ New Custom Model</button>
               <button class="btn-gold" onclick="rebalanceModelsNow()">Rebalance All Models Now</button>
             </div>
@@ -5035,7 +5036,7 @@ function switchTab(name, scSub = null) {
   if (name === "catalysts") { loadCatalystCalendar(); loadCatalystInvalidations(); }
   if (name === "scorecard") {
     loadModelPortfolios();
-    loadPaperBook();
+    if (!isPublicShowcase()) loadPaperBook();
     loadDeskScorecard();
     if (scSub) switchScorecardSubTab(scSub);
   }
@@ -11680,6 +11681,9 @@ async function createCustomModel() {
 
   if (isPublicShowcase()) {
     document.body.classList.add("public-showcase");
+    const z2 = document.getElementById("todayZone2Grid");
+    if (z2) z2.style.gridTemplateColumns = "1fr";
+    setTodayAttTab("catalysts");
     document.getElementById("publicShowcaseControls")?.classList.remove("hidden");
     document.getElementById("btnOpenCopilot")?.classList.add("hidden");
     document.querySelector(".bell-wrap")?.classList.add("hidden");

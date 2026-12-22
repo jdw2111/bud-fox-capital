@@ -1,0 +1,29 @@
+name: Add a Data Connector Plug-In
+description: Propose a free or optional paid DataConnector plug-in for Graph 1 evidence ingestion
+title: "[Connector]: "
+labels: ["enhancement", "connector"]
+body:
+  - type: input
+    id: source_name
+    attributes:
+      label: Data Source Name & API Docs URL
+      placeholder: "e.g. EIA Energy Inventory API / Finnhub / Polygon / Alternative Data"
+    validations:
+      required: true
+  - type: dropdown
+    id: tier
+    attributes:
+      label: Access Tier
+      options:
+        - Free / Public Government API (no key)
+        - Free Tier (API key required)
+        - Paid Optional Plug-In (graceful degradation when absent)
+    validations:
+      required: true
+  - type: textarea
+    id: desks
+    attributes:
+      label: Which Specialist Desk(s) Benefit?
+      description: Explain what verifiable snapshots this connector writes into Graph 1 (`evidence_snapshots`) and which desks will consume them.
+    validations:
+      required: true
