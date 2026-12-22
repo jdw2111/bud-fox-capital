@@ -1,0 +1,320 @@
+#!/usr/bin/env python3
+"""
+Bud Fox Capital — Locked SSH MCP Collaborator Access Manager.
+
+Installed at /usr/local/bin/bfc-mcp-admin on budfox (root-owned).
+Manages forced-command SSH keys for the locked `bfc-mcp` Linux user.
+
+Usage:
+  sudo bfc-mcp-admin add <handle> "<ssh-pubkey>" [--allow-portfolio]
+  sudo bfc-mcp-admin list
+  sudo bfc-mcp-admin revoke <handle>
+  sudo bfc-mcp-admin audit [limit]
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import pwd
+import re
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+MCP_USER = "bfc-mcp"
+AUTH_KEYS_PATH = Path("/home/bfc-mcp/.ssh/authorized_keys")
+EXEC_WRAPPER = "/usr/local/bin/bfc-mcp-exec"
+SSH_HOST = os.environ.get("BFC_MCP_HOST", "budfox.capital")
+HANDLE_RE = re.compile(r"^[a-z0-9][a-z0-9_-]{0,31}$")
+ALLOWED_KEY_TYPES = {
+    "ssh-ed25519",
+    "sk-ssh-ed25519@openssh.com",
+    "ecdsa-sha2-nistp256",
+    "ecdsa-sha2-nistp384",
+    "ecdsa-sha2-nistp521",
+    "sk-ecdsa-sha2-nistp256@openssh.com",
+    "ssh-rsa",
+}
+LINE_RE = re.compile(
+    r'restrict,command="/usr/bin/sudo -n /usr/local/bin/bfc-mcp-exec '
+    r'(?P<handle>[a-z0-9][a-z0-9_-]{0,31}) (?P<scope>research|full)" '
+    r'(?P<ktype>\S+) (?P<kblob>\S+)(?:\s+(?P<comment>.*))?$'
+)
+
+
+def _require_root() -> None:
+    if os.geteuid() != 0:
+        sys.exit("Error: bfc-mcp-admin must be run as root (use sudo).")
+
+
+def _validate_handle(handle: str) -> str:
+    h = handle.strip().lower()
+    if not HANDLE_RE.match(h):
+        sys.exit(
+            f"Error: invalid handle '{handle}'. Use 1-32 lowercase chars: a-z, 0-9, '_', '-'."
+        )
+    return h
+
+
+def _validate_pubkey(raw_key: str) -> tuple[str, str, str]:
+    """Validate public key via ssh-keygen -l and return (key_type, key_blob, fingerprint)."""
+    cleaned = raw_key.strip()
+    if not cleaned or "\n" in cleaned or "\r" in cleaned:
+        sys.exit("Error: public key must be a single line.")
+    parts = cleaned.split()
+    if len(parts) < 2:
+        sys.exit("Error: invalid SSH public key (expected '<type> <base64> [comment]').")
+    ktype, kblob = parts[0], parts[1]
+    if ktype not in ALLOWED_KEY_TYPES:
+        sys.exit(f"Error: unsupported SSH key type '{ktype}'. Prefer ssh-ed25519.")
+    if not re.match(r"^[A-Za-z0-9+/=]+$", kblob):
+        sys.exit("Error: malformed base64 key blob.")
+
+    with tempfile.NamedTemporaryFile("w", delete=False) as tf:
+        tf.write(f"{ktype} {kblob}\n")
+        tmp_path = tf.name
+    try:
+        proc = subprocess.run(
+            ["/usr/bin/ssh-keygen", "-l", "-f", tmp_path],
+            text=True,
+            capture_output=True,
+        )
+        if proc.returncode != 0:
+            sys.exit(f"Error: ssh-keygen rejected public key: {proc.stderr.strip()}")
+        fingerprint = proc.stdout.strip()
+    finally:
+        try:
+            os.unlink(tmp_path)
+        except OSError:
+            pass
+    return ktype, kblob, fingerprint
+
+
+def _read_lines() -> list[str]:
+    if not AUTH_KEYS_PATH.exists():
+        return []
+    return [l.rstrip("\n") for l in AUTH_KEYS_PATH.read_text().splitlines() if l.strip()]
+
+
+def _write_lines(lines: list[str]) -> None:
+    pw = pwd.getpwnam(MCP_USER)
+    ssh_dir = AUTH_KEYS_PATH.parent
+    ssh_dir.mkdir(parents=True, exist_ok=True)
+    os.chown(ssh_dir, 0, pw.pw_gid)
+    os.chmod(ssh_dir, 0o750)
+
+    tmp = AUTH_KEYS_PATH.with_suffix(".tmp")
+    content = ("\n".join(lines) + "\n") if lines else ""
+    tmp.write_text(content)
+    os.chown(tmp, 0, pw.pw_gid)
+    os.chmod(tmp, 0o640)
+    os.replace(tmp, AUTH_KEYS_PATH)
+
+
+def _format_entry(handle: str, scope: str, ktype: str, kblob: str) -> str:
+    return (
+        f'restrict,command="/usr/bin/sudo -n {EXEC_WRAPPER} {handle} {scope}" '
+        f"{ktype} {kblob} bfc:{handle}:{scope}"
+    )
+
+
+def _ensure_active_user(handle: str, create_user: bool) -> None:
+    """Verify `handle` is an active row in Postgres `users` (double-lock with SSH key)."""
+    # `handle` is already strictly validated against ^[a-z0-9][a-z0-9_-]{0,31}$.
+    check_sql = f"SELECT is_active FROM users WHERE handle = '{handle}';"
+    proc = subprocess.run(
+        ["/usr/bin/docker", "exec", "bfc-postgres", "psql", "-U", "budfox", "-d", "budfox", "-tAc", check_sql],
+        text=True,
+        capture_output=True,
+    )
+    if proc.returncode != 0:
+        sys.exit(f"Error querying Postgres users table: {proc.stderr.strip()}")
+    val = proc.stdout.strip()
+    if val == "t":
+        return
+    if val == "f":
+        sys.exit(f"Error: user '@{handle}' exists in Bud Fox Capital but is inactive.")
+
+    if not create_user:
+        avail = subprocess.run(
+            ["/usr/bin/docker", "exec", "bfc-postgres", "psql", "-U", "budfox", "-d", "budfox", "-tAc",
+             "SELECT string_agg(handle, ', ' ORDER BY handle) FROM users WHERE is_active = TRUE;"],
+            text=True,
+            capture_output=True,
+        ).stdout.strip()
+        sys.exit(
+            f"Error: user '@{handle}' does not exist in Bud Fox Capital (active handles: {avail}).\n"
+            f"Re-run with --create-user to create a read-only member handle automatically."
+        )
+
+    display = handle.replace("_", " ").replace("-", " ").title()
+    ins_sql = (
+        f"INSERT INTO users (handle, display_name, role, is_active) "
+        f"VALUES ('{handle}', '{display} (MCP Read-Only)', 'member', TRUE);"
+    )
+    ins = subprocess.run(
+        ["/usr/bin/docker", "exec", "bfc-postgres", "psql", "-U", "budfox", "-d", "budfox", "-c", ins_sql],
+        text=True,
+        capture_output=True,
+    )
+    if ins.returncode != 0:
+        sys.exit(f"Error creating user '@{handle}': {ins.stderr.strip()}")
+    print(f"Created Bud Fox Capital member profile for @{handle} (role=member).")
+
+
+def cmd_add(args: argparse.Namespace) -> None:
+    _require_root()
+    handle = _validate_handle(args.handle)
+    scope = "full" if args.allow_portfolio else "research"
+    ktype, kblob, fp = _validate_pubkey(args.pubkey)
+    _ensure_active_user(handle, create_user=args.create_user)
+
+    existing = _read_lines()
+    kept = []
+    replaced = False
+    for line in existing:
+        m = LINE_RE.match(line)
+        if m and m.group("handle") == handle:
+            replaced = True
+            continue
+        kept.append(line)
+
+    kept.append(_format_entry(handle, scope, ktype, kblob))
+    _write_lines(kept)
+
+    action = "Updated" if replaced else "Added"
+    print(f"{action} MCP SSH key for @{handle} (scope={scope})")
+    print(f"Fingerprint: {fp}")
+    print("\n--- Ready-to-send MCP Client Config (Claude Desktop / Cursor / Antigravity) ---")
+    cfg = {
+        "mcpServers": {
+            "bud-fox-capital": {
+                "command": "ssh",
+                "args": [
+                    "-T",
+                    "-o",
+                    "BatchMode=yes",
+                    "-o",
+                    "IdentitiesOnly=yes",
+                    "-i",
+                    "~/.ssh/id_ed25519",
+                    f"{MCP_USER}@{SSH_HOST}",
+                ],
+            }
+        }
+    }
+    print(json.dumps(cfg, indent=2))
+    print(
+        f"\nNote: First time connecting, they should run once in Terminal to trust the host key:\n"
+        f"  ssh -T -o IdentitiesOnly=yes -i ~/.ssh/id_ed25519 {MCP_USER}@{SSH_HOST} </dev/null"
+    )
+
+
+def cmd_list(_args: argparse.Namespace) -> None:
+    _require_root()
+    lines = _read_lines()
+    if not lines:
+        print("No MCP collaborator keys installed.")
+        return
+    print(f"{'HANDLE':<20} {'SCOPE':<10} {'KEY TYPE':<20} FINGERPRINT")
+    print("-" * 92)
+    for line in lines:
+        m = LINE_RE.match(line)
+        if not m:
+            print(f"(unrecognized line: {line[:60]}...)")
+            continue
+        handle = m.group("handle")
+        scope = m.group("scope")
+        ktype = m.group("ktype")
+        kblob = m.group("kblob")
+        with tempfile.NamedTemporaryFile("w", delete=False) as tf:
+            tf.write(f"{ktype} {kblob}\n")
+            tmp_path = tf.name
+        try:
+            p = subprocess.run(
+                ["/usr/bin/ssh-keygen", "-l", "-f", tmp_path],
+                text=True,
+                capture_output=True,
+            )
+            fp = p.stdout.strip().split()[1] if p.returncode == 0 and len(p.stdout.split()) >= 2 else "?"
+        finally:
+            try:
+                os.unlink(tmp_path)
+            except OSError:
+                pass
+        print(f"@{handle:<19} {scope:<10} {ktype:<20} {fp}")
+
+
+def cmd_revoke(args: argparse.Namespace) -> None:
+    _require_root()
+    handle = _validate_handle(args.handle)
+    existing = _read_lines()
+    kept = []
+    removed = 0
+    for line in existing:
+        m = LINE_RE.match(line)
+        if m and m.group("handle") == handle:
+            removed += 1
+            continue
+        kept.append(line)
+    if removed == 0:
+        sys.exit(f"No MCP key found for @{handle}.")
+    _write_lines(kept)
+    print(f"Revoked {removed} key(s) for @{handle}. Access is terminated immediately.")
+
+
+def cmd_audit(args: argparse.Namespace) -> None:
+    _require_root()
+    limit = max(1, min(int(args.limit), 200))
+    sql = (
+        f"SELECT id, user_handle, tool_name, status, latency_ms, "
+        f"left(COALESCE(error_message, ''), 48) AS err, "
+        f"to_char(created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS') AS utc "
+        f"FROM mcp_audit_log ORDER BY id DESC LIMIT {limit};"
+    )
+    proc = subprocess.run(
+        ["/usr/bin/docker", "exec", "bfc-postgres", "psql", "-U", "budfox", "-d", "budfox", "-c", sql],
+        text=True,
+    )
+    sys.exit(proc.returncode)
+
+
+def main() -> None:
+    p = argparse.ArgumentParser(description="Bud Fox Capital MCP SSH Access Manager")
+    sub = p.add_subparsers(dest="cmd", required=True)
+
+    p_add = sub.add_parser("add", help="Invite/update a collaborator SSH public key")
+    p_add.add_argument("handle", help="Short handle (e.g. alice, bob, bud)")
+    p_add.add_argument("pubkey", help="SSH public key string (e.g. 'ssh-ed25519 AAAA...')")
+    p_add.add_argument(
+        "--allow-portfolio",
+        action="store_true",
+        help="Allow get_model_portfolios (default is research-only: --no-portfolio)",
+    )
+    p_add.add_argument(
+        "--create-user",
+        action="store_true",
+        help="Automatically create an active member handle in Postgres users if missing",
+    )
+    p_add.set_defaults(func=cmd_add)
+
+    p_list = sub.add_parser("list", help="List authorized MCP SSH keys")
+    p_list.set_defaults(func=cmd_list)
+
+    p_rev = sub.add_parser("revoke", help="Immediately revoke a collaborator's MCP SSH key")
+    p_rev.add_argument("handle", help="Handle to revoke")
+    p_rev.set_defaults(func=cmd_revoke)
+
+    p_aud = sub.add_parser("audit", help="View recent MCP tool audit log entries")
+    p_aud.add_argument("limit", nargs="?", type=int, default=25, help="Rows to show (default 25)")
+    p_aud.set_defaults(func=cmd_audit)
+
+    args = p.parse_args()
+    args.func(args)
+
+
+if __name__ == "__main__":
+    main()

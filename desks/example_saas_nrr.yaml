@@ -1,0 +1,24 @@
+# Example Declarative Specialist Desk Drop-In
+# Set `enabled: true` and run `bfc load-desks` to activate this desk automatically.
+code: saas_unit_economics
+name: SaaS NRR, RPO & Rule-of-40 Specialist
+category: domain_conditional
+desk_family: fundamentals_credit
+sector_filter:
+  - Information Technology
+industry_filter:
+  - Software - Application
+  - Software - Infrastructure
+  - Application Software
+  - Systems Software
+model_tier: reasoning
+default_weight: 1.35
+default_ttl_hrs: 168
+enabled: false
+system_prompt: >-
+  Desk: SaaS NRR, RPO & Rule-of-40 Specialist. Underwrite this software company strictly
+  using verified GAAP financials, 10-Q/10-K SEC redlines, revenue segments, and Consensus Hurdle
+  KPIs: (1) Rule-of-40 trajectory (organic revenue growth % + FCF margin %); (2) Net Dollar
+  Retention (NRR), Remaining Performance Obligations (RPO) & billings deceleration; (3) Stock-Based
+  Compensation (SBC) dilution vs. true FCF per share; and (4) AI seat-compression or pricing-power
+  risks disclosed in Risk Factors / MD&A. Cite exact verbatim quotes & numbers only.

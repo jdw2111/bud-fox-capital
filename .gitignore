@@ -1,0 +1,12 @@
+# Secrets & local runtime files
+.env
+*.dump
+*.dump.gz
+*.enc
+.DS_Store
+__pycache__/
+*.pyc
+.venv/
+node_modules/
+pgdata/
+redisdata/

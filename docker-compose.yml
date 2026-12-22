@@ -1,0 +1,72 @@
+services:
+  db:
+    image: timescale/timescaledb-ha:pg16
+    container_name: bfc-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-bfc}
+      POSTGRES_USER: ${POSTGRES_USER:-bfc_admin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-bfc_local_dev_password}
+      BFC_APP_PASSWORD: ${BFC_APP_PASSWORD:-bfc_app_local_pw}
+    volumes:
+      - bfc_pgdata:/home/postgres/pgdata/data
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/00_schema.sql:ro
+      - ./db/01_init_roles.sh:/docker-entrypoint-initdb.d/01_init_roles.sh:ro
+      - ./db/seed_desks_and_packs.sql:/docker-entrypoint-initdb.d/02_seed.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-bfc_admin} -d ${POSTGRES_DB:-bfc}"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+
+  redis:
+    image: redis:7-alpine
+    container_name: bfc-redis
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  engine:
+    build:
+      context: .
+      dockerfile: Dockerfile.engine
+    container_name: bfc-engine
+    restart: unless-stopped
+    env_file:
+      - .env
+    volumes:
+      - ./db:/app/db:ro
+      - ./desks:/app/desks:ro
+      - ./connectors:/app/connectors:ro
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    command: ["sh", "-c", "bfc migrate && bfc load-desks && bfc run-engine"]
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile.engine
+    container_name: bfc-web
+    restart: unless-stopped
+    env_file:
+      - .env
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - ./db:/app/db:ro
+      - ./docs:/app/docs:ro
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    command: ["uvicorn", "bfc.web.app:create_app", "--factory", "--host", "0.0.0.0", "--port", "8000"]
+
+volumes:
+  bfc_pgdata:

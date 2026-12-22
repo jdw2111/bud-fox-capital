@@ -1,0 +1,18 @@
+FROM python:3.12-slim-bookworm
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    HOME=/tmp \
+    XDG_CACHE_HOME=/tmp
+
+WORKDIR /app
+
+COPY pyproject.toml ./
+COPY bfc ./bfc
+
+RUN pip install --no-cache-dir .
+
+USER nobody
+
+ENTRYPOINT ["bfc"]
+CMD ["run-engine", "--poll", "15", "--workers", "8"]

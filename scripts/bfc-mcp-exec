@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# Root-owned forced-command wrapper for locked `bfc-mcp` SSH user.
+# Invoked ONLY via: sudo -n /usr/local/bin/bfc-mcp-exec <handle> <research|full>
+set -euo pipefail
+
+if [[ $# -ne 2 ]]; then
+    echo "Usage: bfc-mcp-exec <handle> <research|full>" >&2
+    exit 64
+fi
+
+HANDLE="$1"
+SCOPE="$2"
+
+# Strict allowlist validation — blocks any flag/shell injection.
+if [[ ! "$HANDLE" =~ ^[a-z0-9][a-z0-9_-]{0,31}$ ]]; then
+    echo "Invalid handle" >&2
+    exit 65
+fi
+
+case "$SCOPE" in
+    research)
+        exec /usr/bin/docker exec -i bfc-engine bfc mcp-stdio --handle "$HANDLE" --no-portfolio
+        ;;
+    full)
+        exec /usr/bin/docker exec -i bfc-engine bfc mcp-stdio --handle "$HANDLE"
+        ;;
+    *)
+        echo "Invalid scope" >&2
+        exit 65
+        ;;
+esac
