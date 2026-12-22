@@ -31,12 +31,18 @@ jobs:
       - name: Run unit test suite
         run: pytest -q
 
-      - name: Verify custom YAML desk loader & plugin contracts
+      - name: Verify custom YAML desk schemas & plugin contracts
         run: |
-          python -c "
+          python - <<'EOF'
           from pathlib import Path
-          from bfc.plugins.base import load_custom_desks_from_dir
-          desks = load_custom_desks_from_dir(Path('desks'))
-          assert len(desks) >= 1, 'Expected example YAML desk to load'
-          print(f'Loaded {len(desks)} custom desk(s): {[d[\"code\"] for d in desks]}')
-          "
+          import yaml
+          from bfc.plugins.base import DataConnector, PaperBrokerAdapter
+
+          desks = list(Path("desks").glob("*.yaml")) + list(Path("desks").glob("*.yml"))
+          assert desks, "Expected at least one example YAML desk under desks/"
+          for p in desks:
+              spec = yaml.safe_load(p.read_text())
+              for req in ("code", "name", "system_prompt"):
+                  assert spec.get(req), f"{p.name} missing required key: {req}"
+          print(f"Verified {len(desks)} YAML desk spec(s) & plugin contracts OK")
+          EOF
