@@ -13,9 +13,9 @@ Your job is to get **Bud Fox Capital** running locally on **`http://localhost:80
    - `openai` (`OPENAI_API_KEY`)
    - `anthropic` (`ANTHROPIC_API_KEY`)
    - `ollama` (local open-weight models via `OLLAMA_BASE_URL=http://host.docker.internal:11434`)
-2. **Stocks & Sectors of Interest:** Ask for either:
-   - Specific tickers (e.g., `NVDA,MSFT,AAPL,AMD,ZION,WAL,LLY,VRTX`), and/or
-   - Starter packs: `sp500`, `nasdaq100`, `us_regional_banks` (official FDIC Call Reports!), `healthcare_biotech_200`, `real_economy_midcap_200`, `crypto_top_30`.
+2. **Stocks, Sectors & Portfolio Strategies of Interest:** Ask for:
+   - Specific tickers (e.g., `NVDA,MSFT,AAPL,AMD,ZION,WAL,LLY,VRTX`) and/or starter packs (`sp500`, `nasdaq100`, `us_regional_banks`, `healthcare_biotech_200`, `real_economy_midcap_200`, `crypto_top_30`).
+   - **Their preferred portfolio style(s):** e.g., Long-Only Quality Compounders, Concentrated Long/Short, Defined-Risk Options Spreads, Volatility Arbitrage, Regional Bank Credit, Biotech Catalysts, or Insider/13F Tracking. Bud Fox ships with **11 illustrative starter templates** (including a **$0 Momentum Control** benchmark) that users can enable, modify, or replace with their own custom portfolios directly in the UI (**Portfolio → + New Custom Model**) or via API/CLI.
 3. **Optional Free/Paid Data & Paper Broker Keys:**
    - **Works 100% free out of the box** using Yahoo Finance 15Y prices, official SEC EDGAR filings/Form 4/13F/FTDs, official US FDIC Call Reports, ClinicalTrials.gov, FINRA short volume, and CFTC COT.
    - Optional upgrades if they have keys: `FRED_API_KEY` (free US macro data), `ALPACA_API_KEY` + `ALPACA_API_SECRET` (free paper trading at `https://paper-api.alpaca.markets`), `FMP_API_KEY` (earnings transcripts & Street consensus), `MASSIVE_API_KEY` (options history).

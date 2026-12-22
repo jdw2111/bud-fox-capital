@@ -30,7 +30,7 @@ Most "AI stock agent" repos dump a ticker and a handful of headlines into a sing
 **Bud Fox Capital** is built like an actual multi-desk investment committee running inside a single **PostgreSQL + TimescaleDB** database:
 
 1. **Strict Desk Information Walls + Omniscient Bear Critic:** Each specialist desk (`Fundamentals`, `Technicals`, `Earnings`, `Options/VRP`, `Short Interest`, `Sentiment`, `US Regional Bank FDIC`, 4 Biotech desks, 3 Crypto desks) sees **only its own evidence domain** — cutting prompt tokens by **~76%** and eliminating multi-agent echo chambers. An omniscient **Bear Critic** is the *only* desk allowed to read all peers simultaneously, acting strictly as a **mathematical brake pedal** (dampening conviction up to 35%, never inflating hype).
-2. **98%+ Verified Quote Receipts + a $0 Control Group:** Every cited number is cryptographically sandboxed against prompt injection and checked **verbatim** against SHA-256 SEC EDGAR, FDIC Call Report, and market snapshots. Every AI strategy then competes live against a **$0 pure-momentum Control Portfolio** so you can scientifically measure whether LLMs actually add alpha.
+2. **98%+ Verified Quote Receipts + a $0 Control Benchmark:** Every cited number is cryptographically sandboxed against prompt injection and checked **verbatim** against SHA-256 SEC EDGAR, FDIC Call Report, and market snapshots. Build **your own custom paper portfolios** (or start from **11 illustrative demo templates**) and race them live against a **$0 pure-momentum Control Portfolio** to scientifically measure whether your AI theses add alpha.
 3. **Click It Live Before You Clone It (`bfcap.ai`) + 60-Second AI Setup:** Explore a live 1,053-stock production showcase right now at **[https://bfcap.ai](https://bfcap.ai)**, then paste this repo into your favorite AI coding assistant to spin up your own watchlist and strategies on `http://localhost:8000` for **~$0.01–$0.02/stock** (or **$0 locally with Ollama**).
 
 ---
@@ -70,9 +70,10 @@ Open **`http://localhost:8000`** — zero login wall, zero cloud lock-in, 100% o
   <img src="docs/assets/stock-dossier.png" alt="Bud Fox Capital Stock Dossier with Bear Critic and Fact-Checked Badges" width="100%"/>
 </p>
 
-### 3. 11 Competing Model Portfolios (Including the $0 Momentum Control Benchmark)
+### 3. Custom Paper Portfolio Lab — 11 Illustrative Starter Templates (Plus a $0 Momentum Control)
+> *Shown below are 11 illustrative portfolios running live on [bfcap.ai](https://bfcap.ai) to demonstrate different styles (Long-Only, L/S Equities, Options Spreads, Vol Arb, Biotech, Regional Banks, Crypto, Insiders & $0 Control). On `localhost`, create your own custom portfolios tailored to your exact stocks, risk budget, and strategy rules — or clone and tweak any starter template.*
 <p align="center">
-  <img src="docs/assets/model-portfolios.png" alt="Bud Fox Capital 11 Competing Model Portfolios" width="100%"/>
+  <img src="docs/assets/model-portfolios.png" alt="Bud Fox Capital Custom Paper Portfolio Lab — 11 Illustrative Starter Templates" width="100%"/>
 </p>
 
 ### 4. 15-Year Regime-Conditioned Historical Pattern Analog Matcher
@@ -106,7 +107,7 @@ flowchart LR
     SNAP -->|"Domain-Scoped<br/>Nonce Packets"| WALLS
     WALLS -->|"Verbatim Quote<br/>Provenance Check"| BEAR["Omniscient Bear Critic<br/>(Brake-Only · Max -35%)"]
     BEAR -->|"Calibrated Consensus<br/>+ Thesis Drift Diff"| GATES["Deterministic PM Risk Gates<br/>Squeeze · Liquidity · Macro · Catalyst"]
-    GATES --> PORT["11 Competing Paper Portfolios<br/>+ $0 Momentum Control + Alpaca Paper"]
+    GATES --> PORT["Custom Paper Portfolios<br/>11 Starter Demos · $0 Control · Alpaca Paper"]
 ```
 
 ### How Bud Fox Capital Compares
@@ -115,7 +116,7 @@ flowchart LR
 |---|---|---|
 | **Multi-Agent Architecture** | Shared chat history → echo chamber | **Strict Desk Information Walls** (-76% tokens) + **Brake-Only Bear Critic** |
 | **Hallucination Control** | Prompt instructions ("please don't lie") | **Cryptographic Nonces + Verbatim SHA-256 Quote Verification** (98%+ pass rate) |
-| **Proof of Alpha** | Cherry-picked screenshots | **11 Live Paper Portfolios competing vs. a $0 Momentum Control** |
+| **Proof of Alpha** | Cherry-picked screenshots | **Custom Paper Portfolios (+ 11 Starter Demos) racing a $0 Momentum Control** |
 | **Reliability Guards** | Unbounded API spend & stale theses | **Price-Preflight Budget Gate**, **Baseline-Diff Drift**, **Transitive SEC Premise Revocation** |
 | **Data Sources** | Scrape Yahoo headlines only | **15Y Prices + Full SEC EDGAR Redlines/Form 4/13F/FTDs + Official US FDIC Call Reports + FRED** |
 | **LLM Lock-In** | Hardcoded OpenAI / Anthropic | **BYOK:** OpenRouter, Gemini, OpenAI, Anthropic, or **100% Local Ollama** |
@@ -132,7 +133,7 @@ flowchart LR
 | **Filings & Ownership** | Official SEC EDGAR (10-K/10-Q/20-F/8-K/S-3, Redline Diffs, Form 4, 13F, FTDs) | Financial Modeling Prep (FMP) earnings transcripts & Street consensus |
 | **US Regional Banks** | Official US FDIC BankFind Call Reports (`api.fdic.gov` — NIM, CET1, CRE/T1, NPLs, Uninsured Dep %) | S&P Capital IQ / custom credit connectors |
 | **Macro & Clinical** | FRED (15 series, free key) · CFTC COT · FINRA Short Vol · ClinicalTrials.gov | Custom macro / alt-data via `bfc/plugins/base.py` |
-| **Paper Execution** | Built-in local paper ledger (11 Model Portfolios + Personal Book) | Alpaca Paper API (free) · Interactive Brokers (IBKR) · Custom `PaperBrokerAdapter` |
+| **Paper Execution** | Built-in local paper ledger (Custom Portfolios + 11 Starter Demos) | Alpaca Paper API (free) · Interactive Brokers (IBKR) · Custom `PaperBrokerAdapter` |
 
 ---
 
