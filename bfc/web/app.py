@@ -1033,7 +1033,7 @@ def create_app(
         sector: str | None = None,
         q: str | None = None,
         limit: int = Query(default=100, le=500),
-        _user: dict[str, Any] = Depends(require_user),
+        _user: dict[str, Any] = Depends(allow_public_read),
     ) -> list[dict[str, Any]]:
         db = get_admin_db()
         clauses = ["c.is_active = true"]
@@ -2418,7 +2418,7 @@ def create_app(
         form: str | None = Query(default=None),
         sector: str | None = Query(default=None),
         limit: int = Query(default=40, ge=1, le=120),
-        _user: dict[str, Any] = Depends(require_user),
+        _user: dict[str, Any] = Depends(allow_public_read),
     ) -> dict[str, Any]:
         return search_sec_filings(get_admin_db(), q=q, form_type=form, sector=sector, limit=limit)
 
@@ -2429,7 +2429,7 @@ def create_app(
         min_value: float = Query(default=0.0, ge=0.0),
         sector: str | None = Query(default=None),
         limit: int = Query(default=60, ge=1, le=150),
-        _user: dict[str, Any] = Depends(require_user),
+        _user: dict[str, Any] = Depends(allow_public_read),
     ) -> dict[str, Any]:
         return scan_insider_transactions(
             get_admin_db(),
@@ -2447,7 +2447,7 @@ def create_app(
         fund_cik: str | None = Query(default=None),
         sector: str | None = Query(default=None),
         limit: int = Query(default=80, ge=1, le=200),
-        _user: dict[str, Any] = Depends(require_user),
+        _user: dict[str, Any] = Depends(allow_public_read),
     ) -> dict[str, Any]:
         return scan_elite_13f_flows(
             get_admin_db(),
@@ -2584,9 +2584,11 @@ def create_app(
         sector: str | None = Query(default=None),
         only_held: bool = Query(default=False),
         limit: int = Query(default=250, ge=1, le=500),
-        user: dict[str, Any] = Depends(require_user),
+        user: dict[str, Any] = Depends(allow_public_read),
     ) -> dict[str, Any]:
         target_handle = ensure_handle_access(user, handle)
+        if user.get("is_public_viewer"):
+            only_held = False
         return list_upcoming_catalysts(
             get_admin_db(),
             user_handle=target_handle,
@@ -2936,7 +2938,7 @@ def create_app(
         avoid_catalyst: bool = Query(default=False),
         limit: int = Query(default=25, ge=5, le=50),
         handle: str = Query(default="bud"),
-        user: dict[str, Any] = Depends(require_user),
+        user: dict[str, Any] = Depends(allow_public_read),
     ) -> dict[str, Any]:
         from bfc.ops.options_scanner import scan_options_opportunities
 
@@ -3403,7 +3405,7 @@ def create_app(
         window: int = Query(default=60, ge=15, le=120),
         min_chart_sim: float = Query(default=0.50, ge=0.1, le=0.95),
         top_k: int = Query(default=12, ge=3, le=25),
-        _user: dict[str, Any] = Depends(require_user),
+        _user: dict[str, Any] = Depends(allow_public_read),
     ) -> dict[str, Any]:
         from bfc.ops.regime_analogs import find_regime_conditioned_analogs
 
@@ -3424,7 +3426,7 @@ def create_app(
         years: int = Query(default=10, ge=3, le=15),
         signal_type: str = Query(default="trend_pullback"),
         hold_days: int = Query(default=40, ge=10, le=120),
-        _user: dict[str, Any] = Depends(require_user),
+        _user: dict[str, Any] = Depends(allow_public_read),
     ) -> dict[str, Any]:
         from bfc.ops.regime_analogs import run_regime_conditioned_backtest
 

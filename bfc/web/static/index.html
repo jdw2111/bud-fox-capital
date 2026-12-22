@@ -4871,6 +4871,10 @@ function toast(msg) {
 async function api(path, opts = {}) {
   const res = await fetch(path, {...opts, credentials: "same-origin", headers: {...headers(), ...(opts.headers || {})}});
   if (res.status === 401) {
+    if (isPublicShowcase()) {
+      toast("Admin sign-in required for this feature.");
+      throw new Error("AdminOnly");
+    }
     showAuthGate("Session expired. Please sign in again.");
     throw new Error("Unauthorized");
   }
