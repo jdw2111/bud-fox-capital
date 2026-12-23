@@ -13,13 +13,16 @@
   <img src="https://img.shields.io/badge/Provenance-98%25%2B%20Verified-10b981.svg" alt="98%+ Verified Provenance"/>
 </p>
 
-<h2 align="center">Run a 15-Desk AI Investment Committee on <code>localhost</code> — Without the Echo Chamber.</h2>
+<h2 align="center">An Open-Source Multi-Agent AI Research Framework for <code>localhost</code> — Without the Echo Chamber.</h2>
 
 <p align="center">
-  <a href="https://bfcap.ai"><strong>Explore Live Showcase (1,053 Equities · No Login) →</strong></a> &nbsp;·&nbsp;
+  <a href="https://bfcap.ai"><strong>Explore Live Reference Showcase (No Login) →</strong></a> &nbsp;·&nbsp;
   <a href="docs/Bud_Fox_Capital_Complete_Architecture.pdf"><strong>Architecture Whitepaper (14-Page PDF) →</strong></a> &nbsp;·&nbsp;
   <a href="AGENTS.md"><strong>60-Second AI Setup (AGENTS.md) →</strong></a>
 </p>
+
+> **A Starting Point & AI Architecture Framework — Not an Alpha Claim.**
+> Bud Fox Capital is **not** a "magic trading bot" and does not try to exhibit turnkey alpha. It is an open-source engineering starting point for investors and developers who want a far more sophisticated, auditable multi-agent AI research architecture — with strict desk information walls, verbatim SHA-256 receipts, deterministic risk gates, and a $0 control harness — ready for your own thesis, data, custom YAML desks, and portfolio rules.
 
 ---
 
@@ -27,11 +30,11 @@
 
 Most "AI stock agent" repos dump a ticker and a handful of headlines into a single prompt — or fan the exact same context out to 5 agents that just agree with each other.
 
-**Bud Fox Capital** is built like an actual multi-desk investment committee running inside a single **PostgreSQL + TimescaleDB** database:
+**Bud Fox Capital** gives you a cleaner, institutional-style **starting framework** inside a single **PostgreSQL + TimescaleDB** database:
 
 1. **Strict Desk Information Walls + Omniscient Bear Critic:** Each specialist desk (`Fundamentals`, `Technicals`, `Earnings`, `Options/VRP`, `Short Interest`, `Sentiment`, `US Regional Bank FDIC`, 4 Biotech desks, 3 Crypto desks) sees **only its own evidence domain** — cutting prompt tokens by **~76%** and eliminating multi-agent echo chambers. An omniscient **Bear Critic** is the *only* desk allowed to read all peers simultaneously, acting strictly as a **mathematical brake pedal** (dampening conviction up to 35%, never inflating hype).
-2. **98%+ Verified Quote Receipts + a $0 Control Benchmark:** Every cited number is cryptographically sandboxed against prompt injection and checked **verbatim** against SHA-256 SEC EDGAR, FDIC Call Report, and market snapshots. Build **your own custom paper portfolios** (or start from **11 illustrative demo templates**) and race them live against a **$0 pure-momentum Control Portfolio** to scientifically measure whether your AI theses add alpha.
-3. **Click It Live Before You Clone It (`bfcap.ai`) + 60-Second AI Setup:** Explore a live 1,053-stock production showcase right now at **[https://bfcap.ai](https://bfcap.ai)**, then paste this repo into your favorite AI coding assistant to spin up your own watchlist and strategies on `http://localhost:8000` for **~$0.01–$0.02/stock** (or **$0 locally with Ollama**).
+2. **98%+ Verified Quote Receipts + a $0 Baseline Harness:** Every cited number is cryptographically sandboxed against prompt injection and checked **verbatim** against SHA-256 SEC EDGAR, FDIC Call Report, and market snapshots. Build **your own custom paper portfolios** (or start from **11 illustrative demo templates**) and benchmark them honestly against a **$0 pure-momentum Control Portfolio** to test whether your custom theses and desks add signal.
+3. **Inspect the Reference Deployment (`bfcap.ai`) + 60-Second AI Setup:** Click around a live 1,053-stock reference showcase right now at **[https://bfcap.ai/showcase](https://bfcap.ai/showcase)**, then paste this repo into your favorite AI coding assistant to spin up your own customized framework on `http://localhost:8000` for **~$0.01–$0.02/stock** (or **$0 locally with Ollama**).
 
 ---
 
@@ -116,7 +119,7 @@ flowchart LR
 |---|---|---|
 | **Multi-Agent Architecture** | Shared chat history → echo chamber | **Strict Desk Information Walls** (-76% tokens) + **Brake-Only Bear Critic** |
 | **Hallucination Control** | Prompt instructions ("please don't lie") | **Cryptographic Nonces + Verbatim SHA-256 Quote Verification** (98%+ pass rate) |
-| **Proof of Alpha** | Cherry-picked screenshots | **Custom Paper Portfolios (+ 11 Starter Demos) racing a $0 Momentum Control** |
+| **Honest Evaluation** | Cherry-picked backtests / alpha claims | **Custom Paper Test Harness (+ 11 Illustrative Demos) vs. a $0 Momentum Control** |
 | **Reliability Guards** | Unbounded API spend & stale theses | **Price-Preflight Budget Gate**, **Baseline-Diff Drift**, **Transitive SEC Premise Revocation** |
 | **Data Sources** | Scrape Yahoo headlines only | **15Y Prices + Full SEC EDGAR Redlines/Form 4/13F/FTDs + Official US FDIC Call Reports + FRED** |
 | **LLM Lock-In** | Hardcoded OpenAI / Anthropic | **BYOK:** OpenRouter, Gemini, OpenAI, Anthropic, or **100% Local Ollama** |
