@@ -14,5 +14,4 @@ RUN pip install --no-cache-dir .
 
 USER nobody
 
-ENTRYPOINT ["bfc"]
-CMD ["run-engine", "--poll", "15", "--workers", "8"]
+CMD ["bfc", "run-engine", "--poll", "15", "--workers", "8"]
